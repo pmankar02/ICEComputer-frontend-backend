@@ -1,0 +1,125 @@
+/* =========================================================
+   Floating WhatsApp Chat Button (Circular Icon Design)
+   ========================================================= */
+
+.floating-whatsapp-pill-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9998;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.42), 0 2px 6px rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+  font-family: inherit;
+  user-select: none;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s ease;
+}
+
+.floating-whatsapp-pill-btn:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.52), 0 4px 10px rgba(0, 0, 0, 0.12);
+  background: linear-gradient(135deg, #22bf5b 0%, #0e7065 100%);
+  color: #ffffff;
+}
+
+.floating-whatsapp-pill-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Hover Tooltip */
+.floating-whatsapp-pill-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.floating-whatsapp-pill-btn:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Icon */
+.floating-whatsapp-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+/* Notification Badge */
+.floating-whatsapp-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: #ffffff;
+  color: #128c7e;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  animation: floating-whatsapp-badge-pulse 2s infinite;
+}
+
+@keyframes floating-whatsapp-badge-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* Responsive for Mobile Devices */
+@media (max-width: 600px) {
+  .floating-whatsapp-pill-btn {
+    bottom: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .floating-whatsapp-icon-wrapper {
+    width: 24px;
+    height: 24px;
+    font-size: 21px;
+  }
+
+  .floating-whatsapp-badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+}

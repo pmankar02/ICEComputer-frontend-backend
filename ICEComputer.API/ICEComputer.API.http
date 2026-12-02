@@ -1,0 +1,6 @@
+@ICEComputer.API_HostAddress = http://localhost:5056
+
+GET {{ICEComputer.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

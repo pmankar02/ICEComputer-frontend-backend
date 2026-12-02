@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#102636" />
+  <g fill="#60a5fa">
+    <!-- Graduation Cap Top Diamond -->
+    <path d="M32 14L8 25.5L32 37L51.5 27.6V39.5H55V25.5L32 14Z" />
+    <!-- Cap Base -->
+    <path d="M18 33.5V43.5C18 46.8 24.3 50 32 50C39.7 50 46 46.8 46 43.5V33.5L32 40.2L18 33.5Z" />
+    <!-- Tassel Tip -->
+    <rect x="50.5" y="38.5" width="5.5" height="8" rx="2.75" />
+  </g>
+</svg>
