@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: .NET API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-api",
+      "program": "${workspaceFolder}/ICEComputer.API/bin/Debug/net8.0/ICEComputer.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/ICEComputer.API",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    {
+      "name": "Frontend: React Client",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/ICEComputer.client"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Start Full Stack (API + Client)",
+      "configurations": ["Backend: .NET API", "Frontend: React Client"],
+      "stopAll": true
+    }
+  ]
+}

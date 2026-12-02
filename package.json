@@ -1,0 +1,10 @@
+{
+  "name": "icecomputer-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "start-all.bat",
+    "client": "npm run dev --prefix ICEComputer.client",
+    "api": "dotnet run --project ICEComputer.API"
+  }
+}

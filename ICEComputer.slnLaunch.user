@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "ICEComputer.API\\ICEComputer.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "ICEComputer.client\\ICEComputer.client.esproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
