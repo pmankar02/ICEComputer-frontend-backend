@@ -1,0 +1,67 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+
+  # Install .NET SDK
+  - task: UseDotNet@2
+    displayName: 'Install .NET 9 SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '9.0.x'
+
+  # Restore Backend Packages
+  - script: dotnet restore ICEComputer.API/ICEComputer.API.csproj
+    displayName: 'Restore Backend Packages'
+
+  # Build Backend
+  - script: dotnet build ICEComputer.API/ICEComputer.API.csproj --configuration $(buildConfiguration) --no-restore
+    displayName: 'Build Backend'
+
+  # Publish Backend
+  - script: dotnet publish ICEComputer.API/ICEComputer.API.csproj --configuration $(buildConfiguration) --no-build --output "$(Build.ArtifactStagingDirectory)/backend"
+    displayName: 'Publish Backend'
+
+  # Install Node.js
+  - task: NodeTool@0
+    displayName: 'Install Node.js 24'
+    inputs:
+      versionSpec: '24.x'
+
+  # Install Frontend Packages
+  - script: npm ci
+    workingDirectory: 'ICEComputer.client'
+    displayName: 'Install Frontend Packages'
+
+  # Build React Frontend
+  - script: npm run build
+    workingDirectory: 'ICEComputer.client'
+    displayName: 'Build React Frontend'
+
+  # Copy Frontend Build
+  - task: CopyFiles@2
+    displayName: 'Copy Frontend Build'
+    inputs:
+      SourceFolder: 'ICEComputer.client/dist'
+      Contents: '**'
+      TargetFolder: '$(Build.ArtifactStagingDirectory)/frontend'
+
+  # Publish Build Artifacts
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Full Stack Artifacts'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'ICEComputer-FullStack'
+      publishLocation: 'Container'
