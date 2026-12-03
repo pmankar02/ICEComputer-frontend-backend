@@ -35,10 +35,9 @@ steps:
     displayName: 'Publish Backend'
 
   # Install Node.js
-  - task: NodeTool@0
-    displayName: 'Install Node.js 24'
+  - task: UseNode@1
     inputs:
-      versionSpec: '24.x'
+      version: '24.x'
 
   # Install Frontend Packages
   - script: npm ci
