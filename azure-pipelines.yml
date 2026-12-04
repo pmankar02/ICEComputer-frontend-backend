@@ -1,0 +1,91 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+  azureSubscription: 'ICEComputer-Azure-Connection'
+  webAppName: 'ICEComputerAPI20261123183505'
+
+steps:
+
+  # Install .NET 9 SDK
+  - task: UseDotNet@2
+    displayName: 'Install .NET 9 SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '9.0.x'
+
+  # Install Node.js
+  - task: UseNode@1
+    displayName: 'Install Node.js 24'
+    inputs:
+      version: '24.x'
+
+  # Restore Backend Packages
+  - script: dotnet restore ICEComputer.API/ICEComputer.API.csproj
+    displayName: 'Restore Backend Packages'
+
+  # Build Backend
+  - script: dotnet build ICEComputer.API/ICEComputer.API.csproj --configuration $(buildConfiguration) --no-restore
+    displayName: 'Build Backend'
+
+  # Publish Backend
+  - script: dotnet publish ICEComputer.API/ICEComputer.API.csproj --configuration $(buildConfiguration) --no-build --output "$(Build.ArtifactStagingDirectory)/backend"
+    displayName: 'Publish Backend'
+
+  # Install Frontend Packages
+  - script: npm ci
+    workingDirectory: 'ICEComputer.client'
+    displayName: 'Install Frontend Packages'
+
+  # Build React Frontend
+  - script: npm run build
+    workingDirectory: 'ICEComputer.client'
+    displayName: 'Build React Frontend'
+
+  # Copy React Build to Backend wwwroot
+  - task: CopyFiles@2
+    displayName: 'Copy React Build to wwwroot'
+    inputs:
+      SourceFolder: 'ICEComputer.client/dist'
+      Contents: '**'
+      TargetFolder: '$(Build.ArtifactStagingDirectory)/backend/wwwroot'
+      OverWrite: true
+
+  # Create Deployment ZIP
+  - task: ArchiveFiles@2
+    displayName: 'Create Full Stack ZIP'
+    inputs:
+      rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/backend'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/ICEComputer.zip'
+      replaceExistingArchive: true
+
+  # Publish Build Artifact
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Full Stack Artifact'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/ICEComputer.zip'
+      ArtifactName: 'ICEComputer-FullStack'
+      publishLocation: 'Container'
+
+  # Deploy to Azure App Service
+  - task: AzureWebApp@1
+    displayName: 'Deploy Full Stack to Azure'
+    inputs:
+      azureSubscription: '$(azureSubscription)'
+      appType: 'webApp'
+      appName: '$(webAppName)'
+      package: '$(Build.ArtifactStagingDirectory)/ICEComputer.zip'
+      deploymentMethod: 'zipDeploy'
