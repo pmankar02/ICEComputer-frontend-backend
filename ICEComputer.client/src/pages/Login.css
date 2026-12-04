@@ -232,3 +232,80 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+.auth-action-button {
+  margin-top: 22px;
+}
+
+.login-info {
+  padding: 10px 12px;
+  margin-bottom: 15px;
+  color: #1d4ed8;
+  background: rgba(239, 246, 255, 0.9);
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.login-success {
+  padding: 10px 12px;
+  margin-bottom: 15px;
+  color: #15803d;
+  background: rgba(240, 253, 244, 0.92);
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.otp-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.otp-input {
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px !important;
+}
+
+.resend-row {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.resend-timer {
+  color: #64748b;
+}
+
+.auth-back-link {
+  color: #1677ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-back-link:hover {
+  text-decoration: underline;
+}
+
+.password-rules {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.password-rules li {
+  margin-bottom: 3px;
+}
+
+.password-rules li.valid {
+  color: #15803d;
+  font-weight: 600;
+}

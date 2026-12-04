@@ -9,6 +9,8 @@ import {
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import MainLayout from "./layouts/MainLayout";
 
 import Fees from "./pages/Fees";
@@ -132,8 +134,10 @@ function App() {
   return (
     <HashRouter>
       <Routes>
-        {/* Public Login Page */}
+        {/* Public Auth Pages */}
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* First-Login Mandatory Password Change */}
         <Route

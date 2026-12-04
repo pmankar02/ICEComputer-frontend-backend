@@ -27,6 +27,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
 
+    public DbSet<PasswordResetOtp> PasswordResetOtps => Set<PasswordResetOtp>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -46,5 +48,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<SystemSetting>()
             .HasIndex(s => new { s.Category, s.SettingKey })
             .IsUnique();
+
+        modelBuilder.Entity<PasswordResetOtp>()
+            .HasIndex(p => new { p.Mobile, p.CreatedAtUtc });
+
+        modelBuilder.Entity<PasswordResetOtp>()
+            .HasIndex(p => p.ResetTokenHash);
     }
 }

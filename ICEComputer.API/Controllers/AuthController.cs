@@ -1,4 +1,6 @@
+using ICEComputer.API.DTOs;
 using ICEComputer.API.Identity;
+using ICEComputer.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
@@ -17,15 +19,18 @@ public class AuthController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IConfiguration _configuration;
+    private readonly IPasswordResetService _passwordResetService;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IPasswordResetService passwordResetService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
+        _passwordResetService = passwordResetService;
     }
 
     [HttpPost("login")]
@@ -172,6 +177,55 @@ public class AuthController : ControllerBase
         {
             message = "Password changed successfully."
         });
+    }
+
+    [HttpPost("forgot-password/send-otp")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SendForgotPasswordOtp(
+        [FromBody] SendPasswordResetOtpRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _passwordResetService.SendOtpAsync(
+            request.Mobile,
+            cancellationToken);
+
+        return StatusCode(
+            result.StatusCode,
+            result.Payload ?? new { message = result.Message });
+    }
+
+    [HttpPost("forgot-password/verify-otp")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyForgotPasswordOtp(
+        [FromBody] VerifyPasswordResetOtpRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _passwordResetService.VerifyOtpAsync(
+            request.Mobile,
+            request.Otp,
+            cancellationToken);
+
+        return StatusCode(
+            result.StatusCode,
+            result.Payload ?? new { message = result.Message });
+    }
+
+    [HttpPost("forgot-password/reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPasswordWithOtp(
+        [FromBody] ResetPasswordWithOtpRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _passwordResetService.ResetPasswordAsync(
+            request.Mobile,
+            request.ResetToken,
+            request.NewPassword,
+            request.ConfirmPassword,
+            cancellationToken);
+
+        return StatusCode(
+            result.StatusCode,
+            result.Payload ?? new { message = result.Message });
     }
     [HttpPost("register")]
     [Authorize(Roles = $"{RoleConstants.SuperAdmin},{RoleConstants.AdminStaff}")]

@@ -6,7 +6,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-api",
-      "program": "${workspaceFolder}/ICEComputer.API/bin/Debug/net8.0/ICEComputer.API.dll",
+      "program": "${workspaceFolder}/ICEComputer.API/bin/Debug/net9.0/ICEComputer.API.dll",
       "args": [],
       "cwd": "${workspaceFolder}/ICEComputer.API",
       "stopAtEntry": false,

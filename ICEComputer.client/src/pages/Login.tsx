@@ -202,7 +202,7 @@ function Login() {
             <button
               type="button"
               className="forgot-link"
-              onClick={() => alert("Password recovery will be added later.")}
+              onClick={() => navigate("/forgot-password")}
             >
               Forgot password?
             </button>
