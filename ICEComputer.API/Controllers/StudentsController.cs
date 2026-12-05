@@ -114,108 +114,113 @@ public class StudentsController : ControllerBase
             });
         }
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        var strategy = _context.Database.CreateExecutionStrategy();
 
-        try
+        return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
-            var tempPassword = GenerateTemporaryPassword();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            var appUser = new ApplicationUser
+            try
             {
-                UserName = normalizedMobile,
-                PhoneNumber = normalizedMobile,
-                Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
-                FullName = request.Name.Trim(),
-                IsActive = request.IsActive,
-                MustChangePassword = true,
-                CreatedAt = DateTime.UtcNow
-            };
+                var tempPassword = GenerateTemporaryPassword();
 
-            var createUserResult = await _userManager.CreateAsync(appUser, tempPassword);
-            if (!createUserResult.Succeeded)
-            {
-                await transaction.RollbackAsync();
-                return BadRequest(new
+                var appUser = new ApplicationUser
                 {
-                    message = string.Join(" ", createUserResult.Errors.Select(e => e.Description))
-                });
-            }
+                    UserName = normalizedMobile,
+                    PhoneNumber = normalizedMobile,
+                    Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
+                    FullName = request.Name.Trim(),
+                    IsActive = request.IsActive,
+                    MustChangePassword = true,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            var roleResult = await _userManager.AddToRoleAsync(appUser, RoleConstants.Student);
-            if (!roleResult.Succeeded)
+                var createUserResult = await _userManager.CreateAsync(appUser, tempPassword);
+                if (!createUserResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return BadRequest(new
+                    {
+                        message = string.Join(" ", createUserResult.Errors.Select(e => e.Description))
+                    });
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(appUser, RoleConstants.Student);
+                if (!roleResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return StatusCode(500, new
+                    {
+                        message = "Unable to assign Student role to login account."
+                    });
+                }
+
+                var student = new Student
+                {
+                    Name = request.Name.Trim(),
+                    Mobile = normalizedMobile,
+                    Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
+                    Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim(),
+                    Gender = string.IsNullOrWhiteSpace(request.Gender) ? "Male" : request.Gender.Trim(),
+                    Course = request.Course.Trim(),
+                    AdmissionDate = request.AdmissionDate == default ? DateTime.UtcNow : request.AdmissionDate,
+                    IsActive = request.IsActive,
+                    ApplicationUserId = appUser.Id
+                };
+
+                _context.Students.Add(student);
+                await _context.SaveChangesAsync();
+
+                if (request.CourseFees > 0)
+                {
+                    var studentFee = new StudentFee
+                    {
+                        StudentId = student.Id,
+                        TotalFees = request.CourseFees,
+                        PaidFees = 0,
+                        CreatedDate = DateTime.UtcNow
+                    };
+
+                    _context.StudentFees.Add(studentFee);
+                    await _context.SaveChangesAsync();
+                }
+
+                await transaction.CommitAsync();
+
+                return CreatedAtAction(
+                    nameof(GetStudent),
+                    new { id = student.Id },
+                    new
+                    {
+                        student.Id,
+                        student.Name,
+                        student.Mobile,
+                        student.Email,
+                        student.Address,
+                        student.Gender,
+                        student.Course,
+                        student.AdmissionDate,
+                        student.IsActive,
+                        student.PhotoUrl,
+                        student.ApplicationUserId,
+                        loginAccount = new
+                        {
+                            username = appUser.UserName,
+                            temporaryPassword = tempPassword,
+                            mustChangePassword = true
+                        }
+                    }
+                );
+            }
+            catch (DbUpdateException)
             {
                 await transaction.RollbackAsync();
                 return StatusCode(500, new
                 {
-                    message = "Unable to assign Student role to login account."
+                    message = "Unable to save student and login account. Please try again."
                 });
             }
-
-            var student = new Student
-            {
-                Name = request.Name.Trim(),
-                Mobile = normalizedMobile,
-                Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
-                Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim(),
-                Gender = string.IsNullOrWhiteSpace(request.Gender) ? "Male" : request.Gender.Trim(),
-                Course = request.Course.Trim(),
-                AdmissionDate = request.AdmissionDate == default ? DateTime.UtcNow : request.AdmissionDate,
-                IsActive = request.IsActive,
-                ApplicationUserId = appUser.Id
-            };
-
-            _context.Students.Add(student);
-            await _context.SaveChangesAsync();
-
-            if (request.CourseFees > 0)
-            {
-                var studentFee = new StudentFee
-                {
-                    StudentId = student.Id,
-                    TotalFees = request.CourseFees,
-                    PaidFees = 0,
-                    CreatedDate = DateTime.UtcNow
-                };
-
-                _context.StudentFees.Add(studentFee);
-                await _context.SaveChangesAsync();
-            }
-
-            await transaction.CommitAsync();
-
-            return CreatedAtAction(
-                nameof(GetStudent),
-                new { id = student.Id },
-                new
-                {
-                    student.Id,
-                    student.Name,
-                    student.Mobile,
-                    student.Email,
-                    student.Address,
-                    student.Gender,
-                    student.Course,
-                    student.AdmissionDate,
-                    student.IsActive,
-                    student.PhotoUrl,
-                    student.ApplicationUserId,
-                    loginAccount = new
-                    {
-                        username = appUser.UserName,
-                        temporaryPassword = tempPassword,
-                        mustChangePassword = true
-                    }
-                }
-            );
-        }
-        catch (DbUpdateException)
-        {
-            await transaction.RollbackAsync();
-            return StatusCode(500, new
-            {
-                message = "Unable to save student and login account. Please try again."
-            });
-        }
+        });
     }
 
     // PUT: api/students/1
